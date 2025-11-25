@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>THE KING CHEATS — Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+  <style>
+    :root{--neon:#39ff6a;--neon-deep:#00b84d;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:"Orbitron",sans-serif;background:#000;color:white;display:flex;flex-direction:column;align-items:center;padding:20px;}
+    h1{color:var(--neon);margin-bottom:20px;}
+    .card{background:rgba(0,0,0,0.55);border:2px solid rgba(57,255,106,0.4);border-radius:20px;width:400px;padding:25px;text-align:center;margin-bottom:20px;}
+    input{width:90%;padding:10px;margin:10px 0;border-radius:12px;border:1px solid var(--neon);background:rgba(0,0,0,0.5);color:var(--neon);font-size:16px;text-align:center;}
+    .btn{background:linear-gradient(90deg,var(--neon-deep),var(--neon));color:#00220a;border:none;padding:10px 22px;border-radius:999px;font-weight:700;cursor:pointer;font-family:"Orbitron",sans-serif;margin:5px;}
+    .btn:hover{transform:scale(1.05);box-shadow:0 0 40px rgba(57,255,106,0.7);}
+    .link-btn{background:#111;border:2px solid var(--neon);color:var(--neon);padding:8px 18px;border-radius:10px;display:inline-block;margin-top:10px;text-decoration:none;font-size:14px;}
+    .link-btn:hover{background:var(--neon);color:#000;}
+  </style>
+</head>
+<body>
+
+  <h1>THE KING CHEATS — Admin Panel</h1>
+
+  <div id="panels"></div>
+
+  <script>
+
+    const firebaseConfig = {
+      projectId: "config-v9",
+      databaseURL: "https://config-v9-default-rtdb.firebaseio.com",
+      apiKey: "AIzaSyB_LaFUz-1QB_k4mEiODndjqdcYDbPFr2M",
+      authDomain: "config-v9.firebaseapp.com"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const panelsContainer = document.getElementById('panels');
+
+    // USER PANEL LINKS LIST
+    const userLinks = [
+      "https://modrdx448-debug.github.io/THE-KING-CHEAT-LOGIN-PAGE-.-.-..-../",
+      "https://modrdx448-debug.github.io/THE-KING-CHEAT-LOGIN-PAGE-.-.-..-..-/",
+      "https://modrdx448-debug.github.io/THE-KING-CHEAT-LOGIN-PAGE-..-.-..-..-/",
+      "https://modrdx448-debug.github.io/THE-KING-CHEAT-LOGIN-PAGE-..-..-..-..--/",
+      "https://modrdx448-debug.github.io/THE-KING-CHEAT-LOGIN-PAGE.-..-..-..-..---/",
+      "https://modrdx448-debug.github.io/THE-KING-CHEAT-LOGIN-PAGE.-...-..-..-..-/",
+      "https://modrdx448-debug.github.io/THE-KING-CHEAT-LOGIN-PAGE.-...-..-...-..--/"
+    ];
+
+    for(let i=1;i<=7;i++){
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      card.innerHTML = `
+        <div>🎉 CURRENT KEY ${i}:</div>
+        <div id="currentKey${i}" style="color:var(--neon);font-size:18px;margin:15px 0;">Carregando...</div>
+
+        <a href="${userLinks[i-1]}" target="_blank" class="link-btn">
+          🌐 OPEN USER PANEL ${i}
+        </a>
+
+        <input type="text" id="newKey${i}" placeholder="Digite a nova chave..." />
+
+        <div>
+          <button class="btn" id="updateBtn${i}">✏️ UPDATE KEY</button>
+          <button class="btn" id="deleteBtn${i}">🗑️ DELETE KEY</button>
+        </div>
+      `;
+
+      panelsContainer.appendChild(card);
+
+      const keyRef = db.ref('current_key_' + i);
+      const currentKeyDiv = card.querySelector('#currentKey' + i);
+      const newKeyInput = card.querySelector('#newKey' + i);
+      const updateBtn = card.querySelector('#updateBtn' + i);
+      const deleteBtn = card.querySelector('#deleteBtn' + i);
+
+      keyRef.on('value', snapshot => {
+        currentKeyDiv.textContent = snapshot.val() || 'NO KEY SET';
+      });
+
+      updateBtn.onclick = () => {
+        const newKey = newKeyInput.value.trim();
+        if(newKey){
+          keyRef.set(newKey)
+            .then(()=> alert('✅ Key ' + i + ' updated successfully!'))
+            .catch(err => alert('❌ Error: ' + err.message));
+          newKeyInput.value = '';
+        } else {
+          alert('⚠️ Enter a valid key!');
+        }
+      };
+
+      deleteBtn.onclick = () => {
+        if(confirm('Are you sure you want to delete key ' + i + '?')){
+          keyRef.remove()
+            .then(()=> alert('🗑️ Key ' + i + ' deleted successfully!'))
+            .catch(err => alert('❌ Error: ' + err.message));
+        }
+      };
+    }
+
+  </script>
+
+</body>
+</html>
